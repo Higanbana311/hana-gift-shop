@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán | Hana Gift Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-light bg-white shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><span class="text-danger">🌸 Hana</span> Gift Shop</a>
+        <span class="text-muted small"><i class="bi bi-shield-lock me-1 text-success"></i>Thanh toán bảo mật</span>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div th:if="${error}" class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span></div>
+
+    <!-- Steps -->
+    <div class="d-flex justify-content-center mb-4 gap-3">
+        <span class="badge bg-secondary px-3 py-2">1. Giỏ hàng</span>
+        <span class="badge bg-danger px-3 py-2">2. Thông tin</span>
+        <span class="badge bg-light text-muted border px-3 py-2">3. Xác nhận</span>
+    </div>
+
+    <form th:action="@{/checkout/place-order}" method="post">
+        <div class="row g-4">
+            <!-- Left: Info form -->
+            <div class="col-lg-7">
+                <!-- Shipping info -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-truck me-2 text-danger"></i>Thông tin giao hàng</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Tên người nhận <span class="text-danger">*</span></label>
+                                <input type="text" name="recipientName" class="form-control"
+                                       th:value="${user.fullName}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                                <input type="tel" name="recipientPhone" class="form-control"
+                                       th:value="${user.phone}" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                                <input type="text" name="shippingAddress" class="form-control"
+                                       placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Ghi chú cho shipper</label>
+                                <textarea name="note" class="form-control" rows="2"
+                                          placeholder="VD: Gọi trước 30 phút, để ở bảo vệ..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Voucher & Gift Card -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-tag me-2 text-danger"></i>Mã giảm giá & Gift Card</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Mã voucher</label>
+                                <input type="text" name="voucherCode" class="form-control text-uppercase"
+                                       placeholder="Nhập mã giảm giá">
+                                <div class="form-text" th:if="${user.vip}">
+                                    <i class="bi bi-star-fill text-warning me-1"></i>
+                                    Bạn là thành viên VIP — tự động giảm 10%!
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Mã Gift Card</label>
+                                <input type="text" name="giftCardCode" class="form-control text-uppercase"
+                                       placeholder="Nhập mã Gift Card">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment method -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-credit-card me-2 text-danger"></i>Phương thức thanh toán</h5>
+                        <div class="d-flex flex-column gap-3">
+                            <div class="form-check border rounded p-3 payment-option" onclick="selectPayment('VNPAY', this)">
+                                <input class="form-check-input" type="radio" name="paymentMethod" value="VNPAY" id="payVNPay" required>
+                                <label class="form-check-label w-100 d-flex align-items-center" for="payVNPay">
+                                    <img src="https://sandbox.vnpayment.vn/paymentv2/images/img/logoVnpay.jpg"
+                                         alt="VNPay" style="height:28px; margin-right:10px;"
+                                         onerror="this.style.display='none'">
+                                    <div>
+                                        <div class="fw-semibold">VNPay</div>
+                                        <div class="small text-muted">Thanh toán qua cổng VNPay (ATM, Visa, QR)</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="form-check border rounded p-3 payment-option" onclick="selectPayment('QR', this)">
+                                <input class="form-check-input" type="radio" name="paymentMethod" value="QR" id="payQR">
+                                <label class="form-check-label w-100 d-flex align-items-center" for="payQR">
+                                    <i class="bi bi-qr-code fs-4 text-primary me-3"></i>
+                                    <div>
+                                        <div class="fw-semibold">Chuyển khoản QR (VietQR)</div>
+                                        <div class="small text-muted">Quét mã QR ngân hàng để chuyển khoản</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="form-check border rounded p-3 payment-option" onclick="selectPayment('COD', this)">
+                                <input class="form-check-input" type="radio" name="paymentMethod" value="COD" id="payCOD">
+                                <label class="form-check-label w-100 d-flex align-items-center" for="payCOD">
+                                    <i class="bi bi-cash-coin fs-4 text-success me-3"></i>
+                                    <div>
+                                        <div class="fw-semibold">Thanh toán khi nhận hàng (COD)</div>
+                                        <div class="small text-muted">Trả tiền mặt cho shipper khi nhận được hàng</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Order summary -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm sticky-top" style="top:20px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3">Đơn hàng của bạn</h5>
+                        <div th:each="item : ${cart.items}" class="d-flex justify-content-between mb-2 align-items-start">
+                            <div class="flex-grow-1 me-2">
+                                <span class="fw-semibold small" th:text="${item.product.name}"></span>
+                                <span class="text-muted small"> × <span th:text="${item.quantity}"></span></span>
+                                <div th:if="${item.personalized}" class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size:0.6rem;">Cá nhân hóa</div>
+                                <div th:if="${item.wrapOption.name() != 'NONE'}" class="text-muted" style="font-size:0.75rem;" th:text="${item.wrapOption.displayName}"></div>
+                            </div>
+                            <span class="fw-semibold text-nowrap"
+                                  th:text="${#numbers.formatInteger(item.lineTotal,0,'COMMA') + 'đ'}"></span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-1 small">
+                            <span class="text-muted">Tạm tính</span>
+                            <span th:text="${#numbers.formatInteger(cart.totalAmount,0,'COMMA') + 'đ'}"></span>
+                        </div>
+                        <div th:if="${user.vip}" class="d-flex justify-content-between mb-1 small text-success">
+                            <span><i class="bi bi-star-fill me-1"></i>Giảm VIP (10%)</span>
+                            <span th:text="'−' + #numbers.formatInteger(cart.totalAmount * 10 / 100, 0, 'COMMA') + 'đ'"></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1 small text-muted">
+                            <span>Phí giao hàng</span>
+                            <span class="text-success">Miễn phí đơn ≥ 300.000đ</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+                            <span>Tổng cộng</span>
+                            <span class="text-danger" th:text="${#numbers.formatInteger(cart.totalAmount,0,'COMMA') + 'đ'}"></span>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 btn-lg">
+                            <i class="bi bi-lock me-2"></i>Đặt hàng ngay
+                        </button>
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                <i class="bi bi-shield-check me-1 text-success"></i>
+                                Thông tin được mã hóa và bảo mật
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function selectPayment(method, el) {
+    document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('border-danger', 'bg-danger-subtle'));
+    el.classList.add('border-danger', 'bg-danger-subtle');
+    el.querySelector('input[type=radio]').checked = true;
+}
+</script>
+</body>
+</html>

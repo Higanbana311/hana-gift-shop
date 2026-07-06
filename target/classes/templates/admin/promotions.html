@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khuyến mãi | Hana Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark shadow-sm sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" th:href="@{/admin}">🌸 Hana Admin</a>
+    </div>
+</nav>
+<div class="container-fluid py-4">
+    <div class="row g-4">
+        <div class="col-md-2">
+            <div class="list-group shadow-sm">
+                <a th:href="@{/admin}" class="list-group-item list-group-item-action"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+                <a th:href="@{/admin/products}" class="list-group-item list-group-item-action"><i class="bi bi-box-seam me-2"></i>Sản phẩm</a>
+                <a th:href="@{/admin/orders}" class="list-group-item list-group-item-action"><i class="bi bi-receipt me-2"></i>Đơn hàng</a>
+                <a th:href="@{/admin/promotions}" class="list-group-item list-group-item-action active"><i class="bi bi-megaphone me-2"></i>Khuyến mãi</a>
+                <a th:href="@{/admin/users}" class="list-group-item list-group-item-action"><i class="bi bi-people me-2"></i>Người dùng</a>
+            </div>
+        </div>
+        <div class="col-md-10">
+            <div th:if="${success}" class="alert alert-success mb-3"><span th:text="${success}"></span></div>
+            <h4 class="fw-bold mb-4"><i class="bi bi-megaphone me-2 text-danger"></i>Quản lý khuyến mãi</h4>
+            <div class="row g-4">
+                <!-- Add form -->
+                <div class="col-md-5">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">Thêm chương trình mới</h5>
+                            <form th:action="@{/admin/promotions/save}" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Tiêu đề banner <span class="text-danger">*</span></label>
+                                    <input type="text" name="title" class="form-control" placeholder="VD: Sale Valentine 20%" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Phụ đề</label>
+                                    <input type="text" name="subtitle" class="form-control" placeholder="VD: Ưu đãi đặc biệt ngày 14/2">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">% Giảm giá <span class="text-danger">*</span></label>
+                                    <input type="number" name="discountPercent" class="form-control" min="0" max="100" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Mã voucher đi kèm</label>
+                                    <input type="text" name="voucherCode" class="form-control text-uppercase" placeholder="VD: VALENTINE20">
+                                    <div class="form-text">Nhập mã sẽ tự tạo voucher dùng được ở bước thanh toán (giảm đúng % ở trên, hết hạn theo ngày kết thúc).</div>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label fw-semibold">Ngày bắt đầu <span class="text-danger">*</span></label>
+                                        <input type="date" name="startDate" class="form-control" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label fw-semibold">Ngày kết thúc <span class="text-danger">*</span></label>
+                                        <input type="date" name="endDate" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Thứ tự hiển thị</label>
+                                    <input type="number" name="displayOrder" class="form-control" value="0" min="0">
+                                </div>
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="bi bi-plus-lg me-1"></i>Thêm banner
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- List -->
+                <div class="col-md-7">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-0">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-dark">
+                                    <tr><th>Tiêu đề</th><th>Giảm %</th><th>Mã</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="b : ${banners}">
+                                        <td>
+                                            <div class="fw-semibold small" th:text="${b.title}"></div>
+                                            <div class="text-muted" style="font-size:0.75rem;" th:text="${b.subtitle}"></div>
+                                        </td>
+                                        <td><span class="badge bg-danger fs-6" th:text="${b.discountPercent + '%'}"></span></td>
+                                        <td><code th:text="${b.voucherCode != null ? b.voucherCode : '—'}"></code></td>
+                                        <td class="small text-muted">
+                                            <div th:text="${b.startDate}"></div>
+                                            <div>→ <span th:text="${b.endDate}"></span></div>
+                                        </td>
+                                        <td>
+                                            <span th:if="${b.currentlyActive}" class="badge bg-success">Đang chạy</span>
+                                            <span th:if="${!b.currentlyActive}" class="badge bg-secondary">Không active</span>
+                                        </td>
+                                        <td>
+                                            <form th:action="@{/admin/promotions/delete/{id}(id=${b.id})}" method="post"
+                                                  onsubmit="return confirm('Xóa banner này?')">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(banners)}">
+                                        <td colspan="6" class="text-center text-muted py-4">Chưa có banner nào</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

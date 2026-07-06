@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài khoản | Hana Gift Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><span class="text-danger">🌸 Hana</span> Gift Shop</a>
+        <div class="d-flex gap-2">
+            <a th:href="@{/products}" class="btn btn-outline-secondary btn-sm">Sản phẩm</a>
+            <form th:action="@{/logout}" method="post">
+                <button class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right me-1"></i>Đăng xuất</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div th:if="${success}" class="alert alert-success"><i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span></div>
+    <div th:if="${error}" class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span></div>
+
+    <div class="row g-4">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 text-center">
+                <div class="bg-danger-subtle rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width:70px;height:70px;">
+                    <i class="bi bi-person-fill text-danger" style="font-size:2rem;"></i>
+                </div>
+                <h6 class="fw-bold mb-0" th:text="${user.fullName}"></h6>
+                <small class="text-muted" th:text="${user.email}"></small>
+                <div th:if="${user.vip}" class="mt-2">
+                    <span class="badge bg-warning text-dark px-3 py-2">💎 VIP Member</span>
+                </div>
+                <hr>
+                <div class="list-group list-group-flush text-start">
+                    <a th:href="@{/profile}" class="list-group-item list-group-item-action border-0 px-0 active text-danger fw-semibold">
+                        <i class="bi bi-person me-2"></i>Thông tin tài khoản
+                    </a>
+                    <a th:href="@{/orders}" class="list-group-item list-group-item-action border-0 px-0">
+                        <i class="bi bi-box-seam me-2"></i>Đơn hàng của tôi
+                    </a>
+                    <a th:href="@{/gift-cards}" class="list-group-item list-group-item-action border-0 px-0">
+                        <i class="bi bi-gift me-2"></i>Gift Card
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main -->
+        <div class="col-md-9">
+            <!-- VIP Status Card -->
+            <div th:if="${user.vip}" class="card border-0 shadow-sm mb-4" style="background: linear-gradient(135deg,#fff8e1,#ffe082);">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="fs-1">💎</div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Bạn là thành viên VIP!</h5>
+                        <p class="mb-0 text-muted">Giảm 10% tự động mọi đơn hàng + ưu tiên xử lý mùa cao điểm.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress to VIP -->
+            <div th:if="${!user.vip}" class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-star me-1 text-warning"></i>Tiến độ lên VIP</h6>
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span><span th:text="${user.completedOrderCount}"></span> / 5 đơn hoàn thành</span>
+                        <span>Còn <span th:text="${5 - user.completedOrderCount}"></span> đơn nữa!</span>
+                    </div>
+                    <div class="progress" style="height:10px;">
+                        <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated"
+                             th:style="'width:' + (${user.completedOrderCount} * 20) + '%'"></div>
+                    </div>
+                    <p class="small text-muted mt-2 mb-0">
+                        VIP = giảm <strong>10%</strong> mọi đơn + ưu tiên giao hàng mùa cao điểm (Tết, Noel...).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Edit profile form -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4"><i class="bi bi-person-gear me-2 text-danger"></i>Chỉnh sửa thông tin</h5>
+                    <form th:action="@{/profile}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                <input type="text" name="fullName" class="form-control"
+                                       th:value="${user.fullName}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Số điện thoại</label>
+                                <input type="tel" name="phone" class="form-control" th:value="${user.phone}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-cake2 me-1 text-danger"></i>Ngày sinh
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1" style="font-size:0.65rem;">
+                                        Nhận voucher sinh nhật
+                                    </span>
+                                </label>
+                                <input type="date" name="birthDate" class="form-control"
+                                       th:value="${user.birthDate}">
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Hana sẽ tự động gửi voucher 10% vào ngày trước sinh nhật của bạn!
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email</label>
+                                <input type="email" class="form-control" th:value="${user.email}" disabled>
+                                <div class="form-text">Email không thể thay đổi.</div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-danger px-4">
+                                <i class="bi bi-save me-2"></i>Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Change password -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4"><i class="bi bi-shield-lock me-2 text-danger"></i>Đổi mật khẩu</h5>
+                    <form th:action="@{/profile/change-password}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Mật khẩu hiện tại <span class="text-danger">*</span></label>
+                                <input type="password" name="currentPassword" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Mật khẩu mới <span class="text-danger">*</span></label>
+                                <input type="password" name="newPassword" class="form-control" minlength="6" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Xác nhận mật khẩu mới <span class="text-danger">*</span></label>
+                                <input type="password" name="confirmPassword" class="form-control" minlength="6" required>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-outline-danger px-4">
+                                <i class="bi bi-key me-2"></i>Đổi mật khẩu
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-light py-3 mt-5"><div class="container text-center"><p class="mb-0 small text-muted">© 2026 Hana Gift Shop</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

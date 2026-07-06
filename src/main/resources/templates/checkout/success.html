@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt hàng thành công | Hana Gift Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-light bg-white shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><span class="text-danger">🌸 Hana</span> Gift Shop</a>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card border-0 shadow text-center p-5">
+                <div class="mb-3">
+                    <div class="success-icon mx-auto mb-4" style="width:80px;height:80px;background:#d4edda;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-check-lg text-success" style="font-size:2.5rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-success">Đặt hàng thành công! 🎉</h3>
+                    <p class="text-muted">Cảm ơn bạn đã mua sắm tại Hana Gift Shop.</p>
+                </div>
+
+                <div th:if="${order}" class="card border-0 bg-light rounded-3 p-4 mb-4 text-start">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Mã đơn hàng</span>
+                        <span class="fw-bold text-danger">#<span th:text="${order.id}"></span></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Trạng thái</span>
+                        <span class="badge bg-warning text-dark" th:text="${order.status.displayName}">Đang xử lý</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Thanh toán</span>
+                        <span class="fw-semibold" th:text="${order.paymentMethod.displayName}"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Giao đến</span>
+                        <span class="fw-semibold" th:text="${order.shippingAddress}"></span>
+                    </div>
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold">Tổng tiền</span>
+                        <span class="fw-bold text-danger fs-5"
+                              th:text="${#numbers.formatInteger(order.finalAmount,0,'COMMA') + 'đ'}"></span>
+                    </div>
+                </div>
+
+                <div class="alert alert-info text-start small mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Hana sẽ xử lý đơn trong <strong>24 giờ</strong> và giao hàng trong <strong>24–48 giờ</strong> nội thành Hà Nội.
+                    Theo dõi đơn hàng qua mục <strong>"Đơn hàng của tôi"</strong> hoặc liên hệ Zalo để được hỗ trợ.
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <a th:href="@{/orders}" class="btn btn-danger px-4">
+                        <i class="bi bi-box-seam me-2"></i>Xem đơn hàng
+                    </a>
+                    <a th:href="@{/products}" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-arrow-left me-2"></i>Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

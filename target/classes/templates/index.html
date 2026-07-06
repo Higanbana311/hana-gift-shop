@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hana Gift Shop — Quà Tặng Cá Nhân Hóa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4" th:href="@{/}">
+            <span class="text-danger">🌸 Hana</span> Gift Shop
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link fw-semibold" th:href="@{/}">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/products}">Sản phẩm</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/gift-cards}">Gift Card</a></li>
+            </ul>
+            <form class="d-flex me-3" th:action="@{/products}" method="get">
+                <input class="form-control form-control-sm me-2" type="search" name="keyword"
+                       placeholder="Tìm quà tặng..." style="width:200px">
+                <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-search"></i></button>
+            </form>
+            <a class="btn btn-outline-danger btn-sm me-2" th:href="@{/cart}">
+                <i class="bi bi-bag-heart"></i> Giỏ hàng
+            </a>
+            <div sec:authorize="isAnonymous()">
+                <a class="btn btn-danger btn-sm" th:href="@{/login}">Đăng nhập</a>
+            </div>
+            <div sec:authorize="isAuthenticated()" class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle"></i> <span sec:authentication="name">Tài khoản</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" th:href="@{/profile}"><i class="bi bi-person me-2"></i>Tài khoản</a></li>
+                    <li><a class="dropdown-item" th:href="@{/orders}"><i class="bi bi-box-seam me-2"></i>Đơn hàng</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" th:href="@{/admin}"><i class="bi bi-gear me-2"></i>Quản trị</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><form th:action="@{/logout}" method="post"><button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button></form></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Flash messages -->
+<div class="container mt-2" th:if="${success != null or error != null}">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<!-- Hero / Banners Carousel -->
+<div th:if="${banners != null and !#lists.isEmpty(banners)}" id="heroBanners" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button th:each="b,i : ${banners}" type="button" data-bs-target="#heroBanners"
+                th:attr="data-bs-slide-to=${i.index}" th:classappend="${i.first} ? active"></button>
+    </div>
+    <div class="carousel-inner">
+        <div th:each="b,i : ${banners}"
+             th:classappend="${i.first} ? active"
+             class="carousel-item">
+            <div class="hero-banner hero-gradient d-flex align-items-center justify-content-center text-white text-center px-3">
+                <div>
+                    <h1 class="display-4 fw-bold" th:text="${b.title}">Banner Title</h1>
+                    <p class="lead mx-auto" style="max-width:620px" th:text="${b.subtitle}">Subtitle</p>
+                    <div th:if="${b.discountPercent > 0}" class="badge bg-warning text-dark fs-5 px-4 py-2 mb-3"
+                         th:text="'Giảm ' + ${b.discountPercent} + '%'">Giảm %</div>
+                    <div th:if="${b.voucherCode != null}" class="mt-2">
+                        <span class="badge bg-light fs-6 px-3 py-2">
+                            Mã: <strong th:text="${b.voucherCode}">CODE</strong>
+                        </span>
+                    </div>
+                    <div class="mt-4">
+                        <a th:href="@{/products}" class="btn btn-light btn-lg px-5">Mua ngay</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroBanners" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroBanners" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<!-- Default hero nếu không có banner -->
+<div th:if="${banners == null or #lists.isEmpty(banners)}"
+     class="hero-banner hero-gradient d-flex align-items-center justify-content-center text-white text-center px-3">
+    <div>
+        <span class="badge bg-light mb-3 px-3 py-2">🌸 Quà tặng thiết kế riêng cho người bạn thương</span>
+        <h1 class="display-4 fw-bold">Mỗi món quà, một kỷ niệm</h1>
+        <p class="lead mx-auto" style="max-width:560px">Cá nhân hóa theo tên, hình ảnh và lời chúc — gói ghém tận tâm, giao nhanh nội thành.</p>
+        <div class="mt-4 d-flex gap-2 justify-content-center flex-wrap">
+            <a th:href="@{/products}" class="btn btn-light btn-lg px-5">Khám phá ngay</a>
+            <a th:href="@{/gift-cards}" class="btn btn-outline-light btn-lg px-4">Gift Card</a>
+        </div>
+    </div>
+</div>
+
+<!-- USP Bar -->
+<div class="bg-danger text-white py-3">
+    <div class="container">
+        <div class="row text-center g-2">
+            <div class="col-6 col-md-3"><i class="bi bi-award me-1"></i> Cá nhân hóa độc đáo</div>
+            <div class="col-6 col-md-3"><i class="bi bi-truck me-1"></i> Giao 24–48h nội thành HN</div>
+            <div class="col-6 col-md-3"><i class="bi bi-box me-1"></i> Đóng gói cao cấp</div>
+            <div class="col-6 col-md-3"><i class="bi bi-headset me-1"></i> Hỗ trợ qua Zalo</div>
+        </div>
+    </div>
+</div>
+
+<!-- Budget Filter Quick Links -->
+<div class="bg-light py-4">
+    <div class="container text-center">
+        <h5 class="fw-bold mb-3">Tìm quà theo ngân sách</h5>
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <a th:href="@{/products(maxPrice=100000)}" class="btn btn-outline-danger rounded-pill px-4">Dưới 100k</a>
+            <a th:href="@{/products(maxPrice=200000)}" class="btn btn-outline-danger rounded-pill px-4">Dưới 200k</a>
+            <a th:href="@{/products(maxPrice=500000)}" class="btn btn-outline-danger rounded-pill px-4">Dưới 500k</a>
+            <a th:href="@{/products}" class="btn btn-danger rounded-pill px-4">Xem tất cả</a>
+        </div>
+    </div>
+</div>
+
+<!-- Categories -->
+<div class="container py-5">
+    <h2 class="fw-bold text-center mb-4">Danh mục sản phẩm</h2>
+    <div class="row g-3">
+        <div th:each="cat : ${categories}" class="col-6 col-md-3">
+            <a th:href="@{/products(category=${cat.slug})}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 category-card text-center p-3">
+                    <div class="category-icon mb-2" style="font-size: 2.5rem;">
+                        <i class="bi bi-gift text-danger"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1" th:text="${cat.name}">Category</h6>
+                    <p class="small text-muted mb-0" th:text="${cat.description}">Desc</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- New Arrivals -->
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">Sản phẩm mới</h2>
+            <a th:href="@{/products}" class="btn btn-outline-danger btn-sm">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-3">
+            <div th:each="product : ${newArrivals}" class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm h-100 product-card">
+                    <div class="position-relative">
+                        <img th:src="${product.imageUrl != null ? product.imageUrl : '/images/placeholder.png'}"
+                             th:alt="${product.name}"
+                             class="card-img-top product-img" style="height:200px; object-fit:cover;">
+                        <span th:if="${product.allowPersonalization}"
+                              class="badge bg-danger position-absolute top-0 end-0 m-2">
+                            <i class="bi bi-pencil-square"></i> Cá nhân hóa
+                        </span>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <p class="small text-muted mb-1" th:text="${product.category.name}">Category</p>
+                        <h6 class="card-title fw-semibold" th:text="${product.name}">Product Name</h6>
+                        <div class="mt-auto">
+                            <p class="fw-bold text-danger mb-2"
+                               th:text="${#numbers.formatInteger(product.price, 0, 'COMMA') + 'đ'}">0đ</p>
+                            <a th:href="@{/products/{slug}(slug=${product.slug})}"
+                               class="btn btn-danger btn-sm w-100">Xem chi tiết</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- VIP Banner -->
+<div class="bg-warning py-4">
+    <div class="container text-center">
+        <h4 class="fw-bold mb-2">💎 Thành viên VIP — Giảm 10% mọi đơn hàng</h4>
+        <p class="mb-3">Mua từ 5 đơn hàng, bạn tự động được nâng cấp thẻ VIP và ưu tiên xử lý mùa cao điểm.</p>
+        <div sec:authorize="isAnonymous()">
+            <a th:href="@{/register}" class="btn btn-dark px-4">Đăng ký ngay</a>
+        </div>
+        <div sec:authorize="isAuthenticated()">
+            <a th:href="@{/profile}" class="btn btn-dark px-4">Xem trạng thái VIP</a>
+        </div>
+    </div>
+</div>
+
+<!-- Gift Card Banner -->
+<div class="container py-5">
+    <div class="row align-items-center g-4">
+        <div class="col-md-6">
+            <h2 class="fw-bold">🎁 Gift Card Hana</h2>
+            <p class="text-muted">Chưa biết tặng gì? Gift Card là lựa chọn hoàn hảo — người nhận tự chọn món quà yêu thích.</p>
+            <p class="fw-semibold">Mệnh giá: 100.000đ / 200.000đ / 500.000đ</p>
+            <a th:href="@{/gift-cards}" class="btn btn-danger px-4">Mua Gift Card</a>
+        </div>
+        <div class="col-md-6 text-center">
+            <div class="gift-card-preview gift-gradient p-4 rounded-4 shadow"
+                 style="color:white; max-width:320px; margin:auto;">
+                <div class="fs-1 mb-2">🌸</div>
+                <h3 class="fw-bold">Hana Gift Shop</h3>
+                <p class="mb-1">GIFT CARD</p>
+                <h2 class="fw-bold">500.000đ</h2>
+                <p class="small mt-2 opacity-75">Hiệu lực 12 tháng</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-light py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h5 class="fw-bold text-danger">🌸 Hana Gift Shop</h5>
+                <p class="small text-muted">Quà tặng cá nhân hóa — mỗi món quà là một kỷ niệm đáng nhớ.</p>
+                <p class="small"><i class="bi bi-geo-alt me-1"></i>Cầu Giấy, Hà Nội</p>
+            </div>
+            <div class="col-md-4">
+                <h6 class="fw-bold">Danh mục</h6>
+                <ul class="list-unstyled small">
+                    <li><a th:href="@{/products(category='hop-qua-chu-de')}" class="text-muted text-decoration-none">Hộp quà theo chủ đề</a></li>
+                    <li><a th:href="@{/products(category='in-an-ca-nhan-hoa')}" class="text-muted text-decoration-none">Sản phẩm in ấn</a></li>
+                    <li><a th:href="@{/products(category='do-thu-cong')}" class="text-muted text-decoration-none">Đồ thủ công mỹ nghệ</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6 class="fw-bold">Cam kết</h6>
+                <ul class="list-unstyled small text-muted">
+                    <li><i class="bi bi-check2 me-1 text-success"></i>Giao hàng 24–48h nội thành HN</li>
+                    <li><i class="bi bi-check2 me-1 text-success"></i>Xử lý đơn trong 24 giờ</li>
+                    <li><i class="bi bi-check2 me-1 text-success"></i>Đổi trả linh hoạt</li>
+                </ul>
+            </div>
+        </div>
+        <hr class="border-secondary">
+        <p class="text-center text-muted small mb-0">© 2026 Hana Gift Shop. Made with 🌸 in Hà Nội.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

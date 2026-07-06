@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gift Card | Hana Gift Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><span class="text-danger">🌸 Hana</span> Gift Shop</a>
+        <div class="d-flex gap-2">
+            <a th:href="@{/products}" class="btn btn-outline-secondary btn-sm">Sản phẩm</a>
+            <a th:href="@{/cart}" class="btn btn-outline-danger btn-sm"><i class="bi bi-bag-heart"></i></a>
+            <div sec:authorize="isAnonymous()"><a class="btn btn-danger btn-sm" th:href="@{/login}">Đăng nhập</a></div>
+            <div sec:authorize="isAuthenticated()" class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" th:href="@{/profile}">Tài khoản</a></li>
+                    <li><a class="dropdown-item" th:href="@{/orders}">Đơn hàng</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><form th:action="@{/logout}" method="post"><button class="dropdown-item text-danger">Đăng xuất</button></form></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div th:if="${success}" class="alert alert-success"><i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span></div>
+    <div th:if="${error}" class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span></div>
+
+    <!-- Hero -->
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">🎁 Gift Card Hana</h2>
+        <p class="text-muted lead">Món quà hoàn hảo khi chưa biết tặng gì — người nhận tự chọn điều họ thích nhất.</p>
+    </div>
+
+    <div class="row g-5 align-items-start">
+        <!-- Buy Gift Card -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4"><i class="bi bi-cart-plus me-2 text-danger"></i>Mua Gift Card</h5>
+
+                    <div sec:authorize="isAnonymous()" class="alert alert-warning small">
+                        <i class="bi bi-lock me-1"></i>
+                        <a th:href="@{/login}" class="fw-bold">Đăng nhập</a> để mua Gift Card.
+                    </div>
+
+                    <div sec:authorize="isAuthenticated()">
+                        <p class="text-muted small mb-4">Chọn mệnh giá bạn muốn mua. Gift Card có hiệu lực 12 tháng từ ngày mua.</p>
+
+                        <!-- Denomination cards -->
+                        <div class="row g-3 mb-4">
+                            <div th:each="denom : ${denominations}" class="col-4">
+                                <div class="gift-card-option border rounded-3 p-3 text-center cursor-pointer"
+                                     th:attr="data-value=${denom}"
+                                     onclick="selectDenom(this)">
+                                    <div class="fw-bold text-danger"
+                                         th:text="${#numbers.formatInteger(denom, 0, 'COMMA') + 'đ'}"></div>
+                                    <div class="small text-muted mt-1">Gift Card</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form th:action="@{/gift-cards/purchase}" method="post">
+                            <input type="hidden" name="value" id="selectedValue" value="100000">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="fw-semibold">Mệnh giá đã chọn:</span>
+                                <span class="fw-bold text-danger fs-5" id="selectedLabel">100.000đ</span>
+                            </div>
+                            <label class="form-label fw-semibold small">Phương thức thanh toán</label>
+                            <div class="d-flex gap-2 mb-3">
+                                <div class="form-check border rounded p-2 flex-fill">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" value="QR" id="gcQR" checked>
+                                    <label class="form-check-label small" for="gcQR"><i class="bi bi-qr-code me-1"></i>Chuyển khoản QR</label>
+                                </div>
+                                <div class="form-check border rounded p-2 flex-fill">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" value="VNPAY" id="gcVNPay">
+                                    <label class="form-check-label small" for="gcVNPay"><i class="bi bi-credit-card me-1"></i>VNPay</label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 btn-lg">
+                                <i class="bi bi-credit-card me-2"></i>Thanh toán & Mua Gift Card
+                            </button>
+                            <div class="form-text text-center mt-2">
+                                <i class="bi bi-shield-check me-1"></i>Mã Gift Card hiển thị sau khi thanh toán thành công.
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Check balance -->
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-search me-2 text-danger"></i>Kiểm tra số dư Gift Card</h6>
+                    <form th:action="@{/gift-cards/check}" method="get" class="d-flex gap-2">
+                        <input type="text" name="code" class="form-control text-uppercase"
+                               placeholder="Nhập mã Gift Card (VD: HANA-XXXX...)" required>
+                        <button type="submit" class="btn btn-outline-danger">Kiểm tra</button>
+                    </form>
+                    <div th:if="${card}" class="mt-3 p-3 bg-light rounded-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Mã</span>
+                            <span class="fw-semibold small" th:text="${card.code}"></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Mệnh giá gốc</span>
+                            <span th:text="${#numbers.formatInteger(card.originalValue,0,'COMMA') + 'đ'}"></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Số dư còn lại</span>
+                            <span class="fw-bold text-danger"
+                                  th:text="${#numbers.formatInteger(card.balance,0,'COMMA') + 'đ'}"></span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted small">Trạng thái</span>
+                            <span th:if="${card.canUse()}" class="badge bg-success">Còn hiệu lực</span>
+                            <span th:if="${!card.canUse()}" class="badge bg-secondary">Hết hiệu lực / Đã dùng</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview + How to use -->
+        <div class="col-md-6">
+            <!-- Card preview -->
+            <div class="gift-card-visual gift-gradient p-5 rounded-4 shadow text-white text-center mb-4"
+                 style="min-height: 200px;">
+                <div class="fs-1 mb-2">🌸</div>
+                <h3 class="fw-bold">Hana Gift Shop</h3>
+                <p class="mb-1 opacity-75">GIFT CARD</p>
+                <h2 class="fw-bold" id="previewAmount">100.000đ</h2>
+                <p class="small opacity-75 mt-2">Hiệu lực 12 tháng · hanagifte.vn</p>
+            </div>
+
+            <!-- How to use -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-question-circle me-2 text-danger"></i>Cách sử dụng Gift Card</h6>
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="bg-danger rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;font-size:0.8rem;">1</div>
+                        <div>
+                            <div class="fw-semibold small">Mua & thanh toán Gift Card</div>
+                            <div class="text-muted small">Chọn mệnh giá và thanh toán qua VNPay. Mã Gift Card hiển thị ngay sau khi thanh toán thành công.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="bg-danger rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;font-size:0.8rem;">2</div>
+                        <div>
+                            <div class="fw-semibold small">Chia sẻ mã</div>
+                            <div class="text-muted small">Gửi mã cho người nhận qua tin nhắn hoặc in ra tặng kèm quà.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <div class="bg-danger rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;font-size:0.8rem;">3</div>
+                        <div>
+                            <div class="fw-semibold small">Dùng khi thanh toán</div>
+                            <div class="text-muted small">Nhập mã Gift Card ở bước thanh toán để trừ trực tiếp vào tổng đơn hàng.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-light py-3 mt-5"><div class="container text-center"><p class="mb-0 small text-muted">© 2026 Hana Gift Shop</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const formatVND = n => n.toLocaleString('vi-VN') + 'đ';
+function selectDenom(el) {
+    document.querySelectorAll('.gift-card-option').forEach(o => {
+        o.classList.remove('border-danger', 'bg-danger-subtle');
+    });
+    el.classList.add('border-danger', 'bg-danger-subtle');
+    const val = parseInt(el.dataset.value);
+    document.getElementById('selectedValue').value = val;
+    document.getElementById('selectedLabel').textContent = formatVND(val);
+    document.getElementById('previewAmount').textContent = formatVND(val);
+}
+// Select first by default
+document.addEventListener('DOMContentLoaded', () => {
+    const first = document.querySelector('.gift-card-option');
+    if (first) selectDenom(first);
+});
+</script>
+</body>
+</html>

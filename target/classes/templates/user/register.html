@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký | Hana Gift Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-light bg-white shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><span class="text-danger">🌸 Hana</span> Gift Shop</a>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow p-4">
+                <div class="text-center mb-4">
+                    <span style="font-size:2.5rem;">🌸</span>
+                    <h4 class="fw-bold mt-2">Tạo tài khoản</h4>
+                    <p class="text-muted small">Đăng ký để mua sắm và tích lũy điểm VIP.</p>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger py-2 small">
+                    <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+                </div>
+
+                <form th:action="@{/register}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person text-muted"></i></span>
+                            <input type="text" name="fullName" class="form-control" placeholder="Nguyễn Văn A" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
+                            <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Số điện thoại</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-phone text-muted"></i></span>
+                            <input type="tel" name="phone" class="form-control" placeholder="0912 xxx xxx">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Mật khẩu <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock text-muted"></i></span>
+                            <input type="password" name="password" id="pwdField" class="form-control"
+                                   placeholder="Tối thiểu 6 ký tự" required minlength="6">
+                            <button type="button" class="btn btn-outline-secondary" onclick="togglePwd()">
+                                <i class="bi bi-eye" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border small mb-3">
+                        <i class="bi bi-star-fill text-warning me-1"></i>
+                        Mua từ <strong>5 đơn hàng</strong> để trở thành thành viên <strong>VIP</strong> — giảm 10% mọi đơn hàng!
+                    </div>
+
+                    <button type="submit" class="btn btn-danger w-100 btn-lg">
+                        <i class="bi bi-person-plus me-2"></i>Đăng ký ngay
+                    </button>
+                </form>
+
+                <hr class="my-3">
+                <p class="text-center small mb-0">
+                    Đã có tài khoản?
+                    <a th:href="@{/login}" class="text-danger fw-semibold">Đăng nhập</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePwd() {
+    const f = document.getElementById('pwdField');
+    const i = document.getElementById('eyeIcon');
+    if (f.type === 'password') { f.type = 'text'; i.className = 'bi bi-eye-slash'; }
+    else { f.type = 'password'; i.className = 'bi bi-eye'; }
+}
+</script>
+</body>
+</html>

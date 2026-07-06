@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đơn hàng của tôi | Hana Gift Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><span class="text-danger">🌸 Hana</span> Gift Shop</a>
+        <a th:href="@{/products}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-shop me-1"></i>Tiếp tục mua</a>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="card border-0 shadow-sm p-3">
+                <div class="text-center mb-3">
+                    <div class="bg-danger-subtle rounded-circle mx-auto d-flex align-items-center justify-content-center mb-2" style="width:60px;height:60px;">
+                        <i class="bi bi-person-fill text-danger fs-3"></i>
+                    </div>
+                    <h6 class="fw-bold mb-0" th:text="${user.fullName}">Tên</h6>
+                    <small class="text-muted" th:text="${user.email}">Email</small>
+                    <div th:if="${user.vip}" class="badge bg-warning text-dark mt-1">💎 VIP Member</div>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a th:href="@{/profile}" class="list-group-item list-group-item-action border-0 px-0">
+                        <i class="bi bi-person me-2"></i>Thông tin tài khoản
+                    </a>
+                    <a th:href="@{/orders}" class="list-group-item list-group-item-action border-0 px-0 active text-danger fw-semibold">
+                        <i class="bi bi-box-seam me-2"></i>Đơn hàng của tôi
+                    </a>
+                    <a th:href="@{/gift-cards}" class="list-group-item list-group-item-action border-0 px-0">
+                        <i class="bi bi-gift me-2"></i>Gift Card
+                    </a>
+                </div>
+            </div>
+            <!-- VIP status -->
+            <div class="card border-0 shadow-sm p-3 mt-3">
+                <h6 class="fw-bold mb-2"><i class="bi bi-star me-1 text-warning"></i>Trạng thái VIP</h6>
+                <div th:if="${user.vip}" class="text-success">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    <span class="fw-semibold">Thành viên VIP</span>
+                    <p class="small text-muted mt-1">Bạn được giảm 10% mọi đơn hàng và ưu tiên xử lý.</p>
+                </div>
+                <div th:if="${!user.vip}">
+                    <div class="progress mb-2" style="height:8px;">
+                        <div class="progress-bar bg-warning" th:style="'width:' + (${user.completedOrderCount} * 20) + '%'"></div>
+                    </div>
+                    <small class="text-muted">
+                        <span th:text="${user.completedOrderCount}">0</span>/5 đơn hàng hoàn thành
+                        — còn <span th:text="${5 - user.completedOrderCount}"></span> đơn để lên VIP
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders list -->
+        <div class="col-md-9">
+            <h5 class="fw-bold mb-3"><i class="bi bi-box-seam me-2 text-danger"></i>Đơn hàng của tôi</h5>
+
+            <div th:if="${#lists.isEmpty(orders)}" class="text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted"></i>
+                <p class="mt-3 text-muted">Bạn chưa có đơn hàng nào.</p>
+                <a th:href="@{/products}" class="btn btn-danger">Mua sắm ngay</a>
+            </div>
+
+            <div th:each="order : ${orders}" class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <span class="fw-bold">Đơn hàng #<span th:text="${order.id}"></span></span>
+                            <span class="text-muted small ms-2"
+                                  th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span th:switch="${order.status.name()}">
+                                <span th:case="'PENDING'" class="badge bg-secondary" th:text="${order.status.displayName}"></span>
+                                <span th:case="'PROCESSING'" class="badge bg-primary" th:text="${order.status.displayName}"></span>
+                                <span th:case="'SHIPPED'" class="badge bg-info text-dark" th:text="${order.status.displayName}"></span>
+                                <span th:case="'DELIVERED'" class="badge bg-success" th:text="${order.status.displayName}"></span>
+                                <span th:case="'CANCELLED'" class="badge bg-danger" th:text="${order.status.displayName}"></span>
+                            </span>
+                            <span th:if="${order.paymentStatus.name() == 'PAID'}" class="badge bg-success-subtle text-success border border-success-subtle">
+                                <i class="bi bi-check2 me-1"></i>Đã thanh toán
+                            </span>
+                        </div>
+                    </div>
+
+                    <div th:each="item : ${order.items}" class="d-flex align-items-center gap-3 mb-2">
+                        <img th:src="${item.product.imageUrl != null ? item.product.imageUrl : '/images/placeholder.png'}"
+                             class="rounded" style="width:48px;height:48px;object-fit:cover;">
+                        <div class="flex-grow-1">
+                            <span class="fw-semibold small" th:text="${item.product.name}"></span>
+                            <span class="text-muted small"> × <span th:text="${item.quantity}"></span></span>
+                            <div th:if="${item.personalizationText != null}" class="text-muted fst-italic" style="font-size:0.75rem;"
+                                 th:text="'&quot;' + item.personalizationText + '&quot;'"></div>
+                        </div>
+                        <span class="fw-semibold text-nowrap small"
+                              th:text="${#numbers.formatInteger(item.lineTotal,0,'COMMA') + 'đ'}"></span>
+                    </div>
+
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="small text-muted">
+                            <i class="bi bi-geo-alt me-1"></i><span th:text="${order.shippingAddress}"></span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="fw-bold text-danger"
+                                  th:text="${#numbers.formatInteger(order.finalAmount,0,'COMMA') + 'đ'}"></span>
+                            <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-outline-danger btn-sm">
+                                Chi tiết <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-light py-3 mt-5"><div class="container text-center"><p class="mb-0 small text-muted">© 2026 Hana Gift Shop</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

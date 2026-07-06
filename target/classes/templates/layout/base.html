@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null ? pageTitle + ' | Hana Gift Shop' : 'Hana Gift Shop — Quà Tặng Cá Nhân Hóa'}">Hana Gift Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+            <span class="text-danger">🌸 Hana</span> Gift Shop
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/products}">Sản phẩm</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/gift-cards}">Gift Card</a></li>
+            </ul>
+            <!-- Search -->
+            <form class="d-flex me-3" th:action="@{/products}" method="get">
+                <input class="form-control form-control-sm me-2" type="search" name="keyword"
+                       placeholder="Tìm quà tặng..." style="width:200px">
+                <button class="btn btn-outline-danger btn-sm" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+            <!-- Cart -->
+            <a class="btn btn-outline-danger btn-sm me-2 position-relative" th:href="@{/cart}">
+                <i class="bi bi-bag-heart"></i> Giỏ hàng
+            </a>
+            <!-- Auth -->
+            <div sec:authorize="isAnonymous()">
+                <a class="btn btn-danger btn-sm" th:href="@{/login}">Đăng nhập</a>
+            </div>
+            <div sec:authorize="isAuthenticated()" class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle"></i>
+                    <span sec:authentication="name">Tài khoản</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" th:href="@{/profile}"><i class="bi bi-person me-2"></i>Tài khoản</a></li>
+                    <li><a class="dropdown-item" th:href="@{/orders}"><i class="bi bi-box-seam me-2"></i>Đơn hàng của tôi</a></li>
+                    <li sec:authorize="hasRole('ADMIN')">
+                        <a class="dropdown-item" th:href="@{/admin}"><i class="bi bi-gear me-2"></i>Quản trị</a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post">
+                            <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Flash messages -->
+<div class="container mt-2" th:if="${success != null or error != null}">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<!-- Page Content -->
+<main th:fragment="content"><!-- override in child templates --></main>
+
+<!-- Footer -->
+<footer class="bg-dark text-light mt-5 py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h5 class="fw-bold text-danger">🌸 Hana Gift Shop</h5>
+                <p class="small text-muted">Quà tặng cá nhân hóa — mỗi món quà là một kỷ niệm đáng nhớ.</p>
+                <p class="small"><i class="bi bi-geo-alt me-1"></i>Cầu Giấy, Hà Nội</p>
+                <p class="small"><i class="bi bi-envelope me-1"></i>hello@hanagifte.vn</p>
+            </div>
+            <div class="col-md-4">
+                <h6 class="fw-bold">Danh mục</h6>
+                <ul class="list-unstyled small">
+                    <li><a th:href="@{/products(category='hop-qua-chu-de')}" class="text-muted text-decoration-none">Hộp quà theo chủ đề</a></li>
+                    <li><a th:href="@{/products(category='in-an-ca-nhan-hoa')}" class="text-muted text-decoration-none">Sản phẩm in ấn cá nhân hóa</a></li>
+                    <li><a th:href="@{/products(category='do-thu-cong')}" class="text-muted text-decoration-none">Đồ thủ công mỹ nghệ</a></li>
+                    <li><a th:href="@{/products(category='gift-card')}" class="text-muted text-decoration-none">Gift Card</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6 class="fw-bold">Chính sách</h6>
+                <ul class="list-unstyled small">
+                    <li><span class="text-muted">Giao hàng 24–48h nội thành HN</span></li>
+                    <li><span class="text-muted">Xử lý đơn trong 24 giờ</span></li>
+                    <li><span class="text-muted">Đổi trả linh hoạt</span></li>
+                    <li><span class="text-muted">Hỗ trợ Zalo: 0912.xxx.xxx</span></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="border-secondary">
+        <p class="text-center text-muted small mb-0">© 2026 Hana Gift Shop. Made with 🌸 in Hà Nội.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
